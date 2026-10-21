@@ -97,7 +97,7 @@ export interface Webnat {
       onNotification?: (param: Param) => void;
       signal?: AbortSignal;
     }
-  ) => Promise<Param>;
+  ) => Promise<Param | void>;
 
   /**
    * 注册方法处理函数
@@ -117,7 +117,7 @@ export interface Webnat {
       param: Param,
       signal: AbortSignal,
       notify: (param: Param) => void
-    ) => Promise<Param>
+    ) => Promise<Param | void>
   ) => void;
 
   /**
@@ -132,6 +132,6 @@ export interface Webnat {
       param: Param,
       signal: AbortSignal,
       notify: (param: Param) => void
-    ) => Promise<Param>
+    ) => Promise<Param | void>
   ) => void;
 }

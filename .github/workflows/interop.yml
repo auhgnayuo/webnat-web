@@ -1,0 +1,66 @@
+name: Cross-repository contracts and interop
+on:
+  workflow_dispatch:
+    inputs:
+      native_ref:
+        description: Native repository ref/tag to test (use matching release refs)
+        default: main
+        required: true
+  workflow_call:
+    inputs:
+      native_ref:
+        type: string
+        default: main
+        required: false
+  schedule:
+    - cron: '0 3 * * 1'
+permissions:
+  contents: read
+jobs:
+  shared-contracts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: webnat-web
+      - uses: actions/checkout@v4
+        with:
+          repository: auhgnayuo/webnat-electron
+          ref: ${{ inputs.native_ref || 'main' }}
+          path: webnat-electron
+      - uses: actions/checkout@v4
+        with:
+          repository: auhgnayuo/webnat-darwin
+          ref: ${{ inputs.native_ref || 'main' }}
+          path: webnat-darwin
+      - uses: actions/checkout@v4
+        with:
+          repository: auhgnayuo/webnat-ohos
+          ref: ${{ inputs.native_ref || 'main' }}
+          path: webnat-ohos
+      - uses: actions/checkout@v4
+        with:
+          repository: auhgnayuo/webnat-android
+          ref: ${{ inputs.native_ref || 'main' }}
+          path: webnat-android
+      - name: Check identical versioned contracts across all five repositories
+        run: python3 webnat-web/contracts/verify.py --workspace
+  interop:
+    needs: shared-contracts
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: webnat-web
+      - uses: actions/checkout@v4
+        with:
+          repository: auhgnayuo/webnat-electron
+          ref: ${{ inputs.native_ref || 'main' }}
+          path: webnat-electron
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm test && npm run build
+        working-directory: webnat-web
+      - run: npm ci && npm test && npm run test:interop
+        working-directory: webnat-electron

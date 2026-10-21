@@ -12,3 +12,5 @@
 export { default } from './webnat';
 export type { Webnat } from './webnat';
 export { WebnatError, WebnatErrorCode } from './webnat/error';
+
+export type { Param } from './webnat/json-value';

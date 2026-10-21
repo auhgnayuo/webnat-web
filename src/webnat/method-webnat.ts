@@ -1,3 +1,4 @@
+import { toJsonValue } from './json-value';
 /**
  * MethodWebnat - 方法调用消息传递器实现类
  *
@@ -44,7 +45,7 @@ export class MethodWebnat {
       param: Param,
       signal: AbortSignal,
       notify: (param: Param) => void
-    ) => Promise<Param>
+    ) => Promise<Param | void>
   > = new Map();
 
   /**
@@ -112,7 +113,7 @@ export class MethodWebnat {
       param: Param,
       signal: AbortSignal,
       notify: (param: Param) => void
-    ) => Promise<Param>
+    ) => Promise<Param | void>
   ) {
     this.listeners.set(method, listener);
   }
@@ -129,7 +130,7 @@ export class MethodWebnat {
       param: Param,
       signal: AbortSignal,
       notify: (param: Param) => void
-    ) => Promise<Param>
+    ) => Promise<Param | void>
   ) {
     if (listener === this.listeners.get(method)) {
       this.listeners.delete(method);
@@ -330,7 +331,7 @@ export class MethodWebnat {
 
         // 如果未完成
         if (!isCompleted.value) {
-          const replyMessage = Message.reply(this.id, id, result, undefined);
+          const replyMessage = Message.reply(this.id, id, toJsonValue(result === undefined ? null : result), undefined);
           this.sendMessage(replyMessage);
         }
       } catch (error) {

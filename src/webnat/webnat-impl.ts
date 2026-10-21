@@ -18,7 +18,7 @@ import { getUuid, getWindow, getWindowAsAny } from '../util';
  * 序列化失败（BigInt、循环引用等）统一抛出 SERIALIZATION_FAILED，
  * 使 method() 以明确的错误码立即失败，handler 的结果无法序列化时也回复同一个错误码。
  */
-const stringify = (message: Message): string => {
+const stringify = (message: Record<string, Param>): string => {
   try {
     return JSON.stringify(message);
   } catch (error) {
@@ -171,7 +171,7 @@ export class WebnatImpl implements Webnat {
       param: Param,
       signal: AbortSignal,
       notify: (param: Param) => void
-    ) => Promise<Param>
+    ) => Promise<Param | void>
   ) {
     return this.methodWebnat.on(method, listener);
   }
@@ -188,7 +188,7 @@ export class WebnatImpl implements Webnat {
       param: Param,
       signal: AbortSignal,
       notify: (param: Param) => void
-    ) => Promise<Param>
+    ) => Promise<Param | void>
   ) {
     return this.methodWebnat.off(method, listener);
   }
@@ -225,11 +225,13 @@ export class WebnatImpl implements Webnat {
    * 接收来自 Native 的消息
    *
    * 仅供 mainframe 调用，用于接收 Native 发送的消息块（可能包含多条消息）。
-   * 消息块会被 MessageReceiver 按换行符分割并解码，然后分发到目标连接。
+   * 协议对象经过 Message.from 递归验证和空值规范化后，分发到目标连接。
    *
    * @throws {Error} 如果非 mainframe 调用此方法，会抛出错误
    */
-  receive = (message: Message) => {
+  receive = (input: unknown) => {
+    const message = Message.from(input);
+    if (!message) return;
     try {
       if (!this.isMainframe()) {
         throw new Error(`Only mainframe can receive messages from Native`);
@@ -351,8 +353,7 @@ export class WebnatImpl implements Webnat {
    * 消息事件处理函数
    *
    * 处理 Web 端收到的 postMessage 事件，支持两种消息格式：
-   * 1. 字符串格式：JSON 字符串（来自 Native）
-   * 2. 对象格式：通过 postMessage 发送的 Message 对象
+   * 协议对象通过 postMessage 发送，并在分发 / 转发前递归校验业务字段。
    *
    * 根据当前环境（mainframe 或 iframe）进行不同处理：
    *
@@ -370,21 +371,8 @@ export class WebnatImpl implements Webnat {
    */
   private onEvent = (event: any) => {
     try {
-      let message: Message;
-      if (
-        event.data &&
-        typeof event.data === 'object' &&
-        typeof event.data.from === 'string' &&
-        typeof event.data.to === 'string' &&
-        event.data.magic === Message.MAGIC
-      ) {
-        // Message 对象（通过 postMessage 发送）
-        // 已通过 magic 验证
-        message = event.data as Message;
-      } else {
-        // 不是有效的消息格式，忽略
-        return;
-      }
+      const message = Message.from(event.data);
+      if (!message) return;
 
       if (this.isMainframe()) {
         // mainframe 处理来自 iframe 的消息
@@ -400,7 +388,7 @@ export class WebnatImpl implements Webnat {
                 return;
               }
               try {
-                source.postMessage(msg, '*');
+                source.postMessage(msg.toDictionary(), '*');
               } catch (error) {
                 // iframe 已销毁/跨域不可达：替它走 close 流程
                 if (process.env.NODE_ENV === 'development') {
@@ -460,12 +448,18 @@ export class WebnatImpl implements Webnat {
    * @param message 消息对象
    */
   private sendMessage = (message: Message) => {
+    // 在源 frame 校验，不能等父 frame 序列化失败后让调用端一直等超时。
+    const dictionary = message.toDictionary();
     if (this.isMainframe()) {
       // mainframe 直接发送给 Native
-      this.sendMessageToNative(message);
+      this.sendMessageToNative(dictionary);
     } else {
       // iframe 通过 postMessage 发送给 mainframe 转发
-      getWindow().top?.postMessage(message, '*');
+      try {
+        getWindow().top?.postMessage(dictionary, '*');
+      } catch (error: any) {
+        throw error?.name === 'DataCloneError' ? WebnatError.serializationFailed(error) : error;
+      }
     }
   };
 
@@ -477,20 +471,20 @@ export class WebnatImpl implements Webnat {
    *
    * 支持平台：
    * - iOS/macOS: window.webkit.messageHandlers.__native_webnat__.postMessage
-   *   - 直接传递对象（Message 对象）
+   *   - 传递校验后的普通协议字典，不传递 Message 类实例
    * - Android/HarmonyOS: window.__native_webnat__.postMessage
    *   - 需要传递 JSON 字符串，Native 端需要手动解析
    *
-   * @param message 消息对象（iOS 直接传递对象，Android 传递 JSON 字符串）
+   * @param message 消息对象（iOS 传递协议字典，Android / OHOS / Electron 传递 JSON 字符串）
    * @throws {Error} 不支持的平台时抛出错误
    */
-  private sendMessageToNative = (message: Message) => {
+  private sendMessageToNative = (message: Record<string, Param>) => {
     const win = getWindowAsAny();
-    let handler: ((message: Message) => void) | null = null;
+    let handler: ((message: Record<string, Param>) => void) | null = null;
     if (win.webkit?.messageHandlers?.__native_webnat__?.postMessage) {
       // iOS/macOS 平台：直接传递对象
       const iosHandler = win.webkit.messageHandlers.__native_webnat__;
-      handler = (message: Message) => {
+      handler = (message: Record<string, Param>) => {
         try {
           iosHandler.postMessage(message);
         } catch (error: any) {
@@ -501,15 +495,15 @@ export class WebnatImpl implements Webnat {
     } else if (win.__native_webnat__?.postMessage) {
       // Android/HarmonyOS 平台：需要传递 JSON 字符串
       const androidHandler = win.__native_webnat__;
-      handler = (message: Message) => androidHandler.postMessage(stringify(message));
+      handler = (message: Record<string, Param>) => androidHandler.postMessage(stringify(message));
     }
     if (handler) {
       // 检测到可用平台后，重写自身为直接调用（避免后续的平台检测）
-      this.sendMessageToNative = (message: Message) =>
+      this.sendMessageToNative = (message: Record<string, Param>) =>
         handler!(message);
     } else {
       // 未检测到可用平台，重写自身为抛出错误
-      this.sendMessageToNative = (_: Message) => {
+      this.sendMessageToNative = (_: Record<string, Param>) => {
         throw new Error(`Unsupported platform: unable to find Native handler`);
       };
     }

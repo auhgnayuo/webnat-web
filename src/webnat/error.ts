@@ -31,50 +31,38 @@ export interface WebnatError {
  * 
  * 表示 Webnat 协议内的标准错误对象，包含错误码和错误消息。
  */
-export class WebnatError implements WebnatError {
-    constructor(public readonly code: number, public readonly message: string) { }
+export class WebnatError extends Error implements WebnatError {
+    constructor(public readonly code: number, message: string) {
+        super(message);
+        this.name = 'WebnatError';
+    }
     /**
      * 从任意 error 对象转为 WebnatError 实例。
      * 如果提供的 error 对象有 code，则使用对应 code，否则返回 UNKNOWN。
      * @param error 任意异常对象
      * @returns WebnatError
      */
-    static from(error: any): WebnatError | null {
-        if (error === null || error === undefined) {
-            return null;
-        }
-        if (typeof error === 'object') {
-            const code = (() => {
-                const v = error.code;
-                if (!v) {
-                    return WebnatErrorCode.UNKNOWN;
-                }
-                if (typeof v === 'number') {
-                    return v;
-                }
-                try {
-                    const c = parseInt(v as string);
-                    if (!isFinite(c)) {
-                        return WebnatErrorCode.UNKNOWN;
-                    }
-                    return c;
-                } catch (_) {
-                    return WebnatErrorCode.UNKNOWN;
-                }
-            })();
-            const message = (() => {
-                const v = error.message;
-                if (!v) {
-                    return 'Unknown Error';
-                }
-                if (typeof v === 'string') {
-                    return v;
-                }
-                return `${v}`;
-            })();
-            return new WebnatError(code, message);
-        }
-        return new WebnatError(WebnatErrorCode.UNKNOWN, `${error}`);
+    static from(error: unknown): WebnatError | null {
+      if (error === null || error === undefined) return null;
+      if (error instanceof WebnatError) return error;
+      if (typeof error === 'object' && !Array.isArray(error)) {
+        const object = error as Record<string, unknown>;
+        const first = (keys: readonly string[]): unknown => {
+          for (const key of keys) if (key in object) return object[key];
+          return undefined;
+        };
+        const rawCode = first(['code','errcode','errCode','errorcode','errorCode']);
+        let code = WebnatErrorCode.UNKNOWN;
+        const number = typeof rawCode === 'number' ? rawCode :
+          typeof rawCode === 'string' && rawCode.trim() === rawCode && /^[+-]?[0-9]+$/.test(rawCode) ? Number(rawCode) : NaN;
+        if (Number.isInteger(number) && number >= -2147483648 && number <= 2147483647) code = number;
+        const rawMessage = first(['message','msg','errmsg','errMsg','errormsg','errorMsg','errormessage','errorMessage']);
+        const message = typeof rawMessage === 'string' ? rawMessage :
+          typeof rawMessage === 'boolean' || (typeof rawMessage === 'number' && Number.isFinite(rawMessage))
+            ? String(rawMessage) : 'Unknown Error';
+        return new WebnatError(code, message);
+      }
+      return new WebnatError(WebnatErrorCode.UNKNOWN, String(error));
     }
 
     /**

@@ -30,7 +30,7 @@ pnpm add webnat
 ```json
 {
   "dependencies": {
-    "webnat": "1.4.0"
+    "webnat": "2.0.0"
   }
 }
 ```
@@ -44,6 +44,35 @@ Webnat 需要配合 Native 端实现使用：
 | iOS / macOS (Swift) | [webnat-darwin](https://github.com/auhgnayuo/webnat-darwin) |
 | Android (Kotlin) | [webnat-android](https://github.com/auhgnayuo/webnat-android) |
 | HarmonyOS (ArkTS) | [webnat-ohos](https://github.com/auhgnayuo/webnat-ohos) |
+
+## 2.0.0 数据约定与迁移
+
+业务参数、方法结果及通知只支持 JSON 兼容数据：`null`、`string`、`boolean`、有限 `number`、
+普通字符串键对象和数组，可递归嵌套。公开的 `Param` 类型不再包含递归的 `undefined`，也支持只读数组。
+缺失的顶层参数 / 结果规范化为 `null`；顶层 null 在协议中省略字段，嵌套 null 保留对象键和数组位置。
+方法 handler 可以不返回结果，此时远程调用 resolve 为 null。
+
+拒绝 NaN / Infinity、Date、Map、Set、类实例、函数、BigInt、循环引用、嵌套 undefined、数组空洞、
+Symbol 键、访问器及对象隐藏字段。不调用 toJSON / toString 兜底，不删除字段或改写为 null / 空对象。
+JSON 对象请使用普通记录而不是 Map；自定义对象需要显式转换，数组中的空位置请显式填 null。
+
+```typescript
+import type { Param } from 'webnat';
+const param: Param = { nickname: null, items: [1, null, 3] };
+```
+
+发送 / 接收分别通过独立的 `toJsonValue` / `fromJsonValue` 工具进行验证与复制。
+JSON 数字仍遵循 JavaScript number 的精度限制，精确的大整数应在业务协议中使用字符串。
+
+所有通道——JSON 字符串、iOS / macOS 对象桥、iframe 发送 / 接收 / 转发——都执行同一约定。
+发送的是规范的普通协议字典，Message 类实例不会直接交给传输层。
+非法发送数据抛出 SERIALIZATION_FAILED(-1012)；iframe 也在源页面立即失败，不再等待父页面失败后的超时。
+非法接收数据拒绝整条消息。Date 等非法方法结果会回复序列化错误。
+
+### 测试
+
+`npm test` 执行 TypeScript 正反例类型检查及全部单元 / 通道测试；`npm run build` 验证 ESM / CommonJS / 声明文件。
+真实 Electron＋Web（含 iframe）互通测试在 Electron 仓库运行，见该仓库的 `npm run test:interop`。
 
 ## 基本使用
 
@@ -103,3 +132,11 @@ webnat.onMethod('getUserInfo', async (param, signal, notify) => {
 ## 协议
 
 本项目采用 MIT 协议开源。
+
+## 共享回归契约
+
+五端自动消费同一份版本化报文 / 错误解析样例。说明见 `contracts/README.md`；测试门禁、SDK runner 和真机边界见 `contracts/CI.md`。
+
+## 发布
+
+本次统一为 2.0.0 / v2.0.0。请同步升级 Web SDK 与 Native 桥；手动发布命令与迁移说明见 `RELEASING.md`。
