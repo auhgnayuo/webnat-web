@@ -8,10 +8,8 @@ function typeWitness(api: Webnat) {
   const value: Param = { list: [1, null, 'x'] as const, null: null };
   api.raw(value);
   api.onMethod('no-result', async () => {});
-  // @ts-expect-error nested undefined is not JSON data
-  api.raw({ x: undefined });
-  // @ts-expect-error an undefined array position is not JSON data
-  api.raw([undefined]);
+  api.raw({ x: undefined, nested: { y: undefined } });
+  api.raw([undefined, null]);
   // @ts-expect-error Date is not a plain JSON record
   api.raw(new Date());
   // @ts-expect-error Map is not a JSON object

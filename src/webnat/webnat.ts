@@ -14,7 +14,7 @@ export interface Webnat {
    *
    * @param param 消息体，可以是任意可序列化的数据（Param 类型）
    */
-  raw: (param: Param) => void;
+  raw: (param: Param | undefined) => void;
 
   /**
    * 注册原始消息接收回调函数
@@ -24,14 +24,14 @@ export interface Webnat {
    * @param listener 消息接收回调函数
    * 注意：同一个回调函数重复注册只会生效一次
    */
-  onRaw: (listener: (param: Param) => void) => void;
+  onRaw: (listener: (param: Param | undefined) => void) => void;
 
   /**
    * 移除原始消息接收回调函数
    *
    * @param listener 要移除的回调函数（必须与注册时的函数引用完全相同）
    */
-  offRaw: (listener: (param: Param) => void) => void;
+  offRaw: (listener: (param: Param | undefined) => void) => void;
 
   /**
    * 广播消息
@@ -41,7 +41,7 @@ export interface Webnat {
    * @param name 事件名称
    * @param param 事件参数
    */
-  broadcast: (name: string, param: Param) => void;
+  broadcast: (name: string, param: Param | undefined) => void;
 
   /**
    * 订阅广播消息
@@ -52,7 +52,7 @@ export interface Webnat {
    * @param listener 事件回调函数
    * 注意：同一个事件可注册多个监听器
    */
-  onBroadcast: (name: string, listener: (param: Param) => void) => void;
+  onBroadcast: (name: string, listener: (param: Param | undefined) => void) => void;
 
   /**
    * 取消订阅广播消息
@@ -62,7 +62,7 @@ export interface Webnat {
    * @param name 事件名称
    * @param listener 要移除的回调函数（必须与注册时的函数引用完全相同）
    */
-  offBroadcast: (name: string, listener: (param: Param) => void) => void;
+  offBroadcast: (name: string, listener: (param: Param | undefined) => void) => void;
 
   /**
    * 异步流式监听指定事件名称的广播消息
@@ -71,9 +71,9 @@ export interface Webnat {
    *   for await (const params of webnat.listenBroadcast("event")) { ... }
    *
    * @param name 事件名称
-   * @returns AsyncIterable<Param> 可异步遍历的事件参数序列
+   * @returns AsyncIterable<Param | undefined> 可异步遍历的事件参数序列
    */
-  listenBroadcast: (name: string) => AsyncIterable<Param>;
+  listenBroadcast: (name: string) => AsyncIterable<Param | undefined>;
 
   /**
    * 调用远端方法
@@ -94,10 +94,10 @@ export interface Webnat {
     },
     options?: {
       timeout?: number;
-      onNotification?: (param: Param) => void;
+      onNotification?: (param: Param | undefined) => void;
       signal?: AbortSignal;
     }
-  ) => Promise<Param | void>;
+  ) => Promise<Param | undefined>;
 
   /**
    * 注册方法处理函数
@@ -114,9 +114,9 @@ export interface Webnat {
   onMethod: (
     method: string,
     listener: (
-      param: Param,
+      param: Param | undefined,
       signal: AbortSignal,
-      notify: (param: Param) => void
+      notify: (param: Param | undefined) => void
     ) => Promise<Param | void>
   ) => void;
 
@@ -129,9 +129,9 @@ export interface Webnat {
   offMethod: (
     method: string,
     listener: (
-      param: Param,
+      param: Param | undefined,
       signal: AbortSignal,
-      notify: (param: Param) => void
+      notify: (param: Param | undefined) => void
     ) => Promise<Param | void>
   ) => void;
 }

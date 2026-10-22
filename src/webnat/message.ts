@@ -9,7 +9,7 @@ export type { Param } from './json-value';
  */
 export interface Open {
   /** 可选的初始化参数 */
-  readonly param: Param;
+  readonly param?: Param;
 }
 
 /**
@@ -21,7 +21,7 @@ export class Open implements Open {
   /**
    * @param param 可选的初始化参数
    */
-  constructor(public readonly param: Param = null) { }
+  constructor(public readonly param?: Param) { }
 }
 
 /**
@@ -31,7 +31,7 @@ export class Open implements Open {
  */
 export interface Close {
   /** 可选的关闭参数（如关闭原因等） */
-  readonly param: Param;
+  readonly param?: Param;
 }
 
 /**
@@ -43,7 +43,7 @@ export class Close implements Close {
   /**
    * @param param 可选的关闭参数（如关闭原因等）
    */
-  constructor(public readonly param: Param = null) { }
+  constructor(public readonly param?: Param) { }
 }
 
 /**
@@ -53,7 +53,7 @@ export class Close implements Close {
  */
 export interface Raw {
   /** 原始消息的参数数据 */
-  readonly param: Param;
+  readonly param?: Param;
 }
 
 /**
@@ -65,7 +65,7 @@ export class Raw implements Raw {
   /**
    * @param param 原始消息的参数数据
    */
-  constructor(public readonly param: Param = null) { }
+  constructor(public readonly param?: Param) { }
 }
 
 /**
@@ -77,7 +77,7 @@ export interface Broadcast {
   /** 广播事件名称 */
   readonly name: string;
   /** 广播事件的参数数据 */
-  readonly param: Param;
+  readonly param?: Param;
 }
 
 /**
@@ -90,7 +90,7 @@ export class Broadcast implements Broadcast {
    * @param name 广播事件名称
    * @param param 广播事件的参数数据
    */
-  constructor(public readonly name: string, public readonly param: Param = null) { }
+  constructor(public readonly name: string, public readonly param?: Param) { }
 }
 
 /**
@@ -104,7 +104,7 @@ export interface Invoke {
   /** 要调用的方法名称 */
   readonly method: string;
   /** 方法调用的参数 */
-  readonly param: Param;
+  readonly param?: Param;
 }
 
 /**
@@ -118,7 +118,7 @@ export class Invoke implements Invoke {
    * @param method 要调用的方法名称
    * @param param 方法调用的参数
    */
-  constructor(public readonly id: string, public readonly method: string, public readonly param: Param = null) { }
+  constructor(public readonly id: string, public readonly method: string, public readonly param?: Param) { }
 }
 
 /**
@@ -130,9 +130,9 @@ export interface Reply {
   /** 调用 ID，用于匹配对应的请求 */
   readonly id: string;
   /** 方法调用的成功结果（与 error 互斥） */
-  readonly result: Param;
+  readonly result?: Param;
   /** 方法调用的错误信息（与 result 互斥） */
-  readonly error: Param;
+  readonly error?: Param;
 }
 
 /**
@@ -146,7 +146,7 @@ export class Reply implements Reply {
    * @param result 方法调用的成功结果（与 error 互斥）
    * @param error 方法调用的错误信息（与 result 互斥）
    */
-  constructor(public readonly id: string, public readonly result: Param = null, public readonly error: Param = null) { }
+  constructor(public readonly id: string, public readonly result?: Param, public readonly error?: Param) { }
 }
 
 /**
@@ -158,7 +158,7 @@ export interface Notify {
   /** 调用 ID，用于匹配对应的请求 */
   readonly id: string;
   /** 通知的参数数据 */
-  readonly param: Param;
+  readonly param?: Param;
 }
 
 /**
@@ -171,7 +171,7 @@ export class Notify implements Notify {
    * @param id 调用 ID，用于匹配对应的请求
    * @param param 通知的参数数据
    */
-  constructor(public readonly id: string, public readonly param: Param = null) { }
+  constructor(public readonly id: string, public readonly param?: Param) { }
 }
 
 /**
@@ -369,7 +369,7 @@ export class Message implements Message {
     return new Message(from, Message.NATIVE_UUID, undefined, undefined, undefined, undefined, undefined, undefined, undefined, new Abort(id));
   }
 
-  /** 生成规范的协议字典：顶层空值省略；业务值严格校验，非法值抛出 SERIALIZATION_FAILED。 */
+  /** 生成规范的协议字典：顶层 undefined 省略、null 保留；业务值严格校验，非法值抛出 SERIALIZATION_FAILED。 */
   toDictionary(): Record<string, Param> {
     try {
       if (this.magic !== Message.MAGIC || typeof this.from !== 'string' || typeof this.to !== 'string') throw new Error('Invalid message header');
@@ -378,21 +378,21 @@ export class Message implements Message {
         const body = protocolRecord(this.open, Open);
         const target: Record<string, Param> = {};
         const param = read(body, "param");
-        if (param !== undefined && param !== null) target["param"] = toJsonValue(param);
+        if (param !== undefined) target["param"] = toJsonValue(param)!;
         dictionary["open"] = target;
       }
       if (this.close !== undefined) {
         const body = protocolRecord(this.close, Close);
         const target: Record<string, Param> = {};
         const param = read(body, "param");
-        if (param !== undefined && param !== null) target["param"] = toJsonValue(param);
+        if (param !== undefined) target["param"] = toJsonValue(param)!;
         dictionary["close"] = target;
       }
       if (this.raw !== undefined) {
         const body = protocolRecord(this.raw, Raw);
         const target: Record<string, Param> = {};
         const param = read(body, "param");
-        if (param !== undefined && param !== null) target["param"] = toJsonValue(param);
+        if (param !== undefined) target["param"] = toJsonValue(param)!;
         dictionary["raw"] = target;
       }
       if (this.broadcast !== undefined) {
@@ -402,7 +402,7 @@ export class Message implements Message {
         if (typeof name !== "string") throw new Error("Invalid name");
         target["name"] = name;
         const param = read(body, "param");
-        if (param !== undefined && param !== null) target["param"] = toJsonValue(param);
+        if (param !== undefined) target["param"] = toJsonValue(param)!;
         dictionary["broadcast"] = target;
       }
       if (this.invoke !== undefined) {
@@ -415,7 +415,7 @@ export class Message implements Message {
         if (typeof method !== "string") throw new Error("Invalid method");
         target["method"] = method;
         const param = read(body, "param");
-        if (param !== undefined && param !== null) target["param"] = toJsonValue(param);
+        if (param !== undefined) target["param"] = toJsonValue(param)!;
         dictionary["invoke"] = target;
       }
       if (this.reply !== undefined) {
@@ -425,9 +425,9 @@ export class Message implements Message {
         if (typeof id !== "string") throw new Error("Invalid id");
         target["id"] = id;
         const result = read(body, "result");
-        if (result !== undefined && result !== null) target["result"] = toJsonValue(result);
+        if (result !== undefined) target["result"] = toJsonValue(result)!;
         const error = read(body, "error");
-        if (error !== undefined && error !== null) target["error"] = toJsonValue(error);
+        if (error !== undefined) target["error"] = toJsonValue(error)!;
         dictionary["reply"] = target;
       }
       if (this.notify !== undefined) {
@@ -437,7 +437,7 @@ export class Message implements Message {
         if (typeof id !== "string") throw new Error("Invalid id");
         target["id"] = id;
         const param = read(body, "param");
-        if (param !== undefined && param !== null) target["param"] = toJsonValue(param);
+        if (param !== undefined) target["param"] = toJsonValue(param)!;
         dictionary["notify"] = target;
       }
       if (this.abort !== undefined) {

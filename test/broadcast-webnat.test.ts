@@ -17,7 +17,7 @@ describe('BroadcastWebnat', () => {
 
   it('receive dispatches to all subscribers of that name', () => {
     const b = new BroadcastWebnat('c', () => {});
-    const hits: Param[] = [];
+    const hits: (Param | undefined)[] = [];
     const b1 = (p: unknown) => hits.push(p as Param);
     const b2 = (p: unknown) => hits.push(p as Param);
     b.on('x', b1);

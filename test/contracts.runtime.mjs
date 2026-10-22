@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import {Message} from '../src/webnat/message.ts';
 import {WebnatError} from '../src/webnat/error.ts';
 import {toJsonValue, fromJsonValue} from '../src/webnat/json-value.ts';
-const fixtures=JSON.parse(fs.readFileSync(new URL('../contracts/v1/golden.json',import.meta.url),'utf8'));
+const fixtures=JSON.parse(fs.readFileSync(new URL('../contracts/v2/golden.json',import.meta.url),'utf8'));
 for(const c of fixtures.errors) it(`contract/${c.id}`,()=>{
  const e=WebnatError.from(c.input);
  assert.deepEqual(e && {code:e.code,message:e.message},c.expected);

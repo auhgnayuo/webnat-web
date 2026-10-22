@@ -15,7 +15,7 @@ export class BroadcastWebnat {
    * key: 广播事件名称
    * value: 该事件的回调函数数组
    */
-  private listeners: Map<string, ((param: Param) => void)[]> = new Map();
+  private listeners: Map<string, ((param: Param | undefined) => void)[]> = new Map();
   
   /**
    * 构造函数
@@ -40,7 +40,7 @@ export class BroadcastWebnat {
    * @param listener 事件回调函数
    * 注意：同一个事件可注册多个监听器
    */
-  on = (name: string, listener: (param: Param) => void) => {
+  on = (name: string, listener: (param: Param | undefined) => void) => {
     const listeners = this.listeners.get(name);
     if (!listeners) {
       // 首次订阅该事件，创建新的回调函数数组
@@ -63,7 +63,7 @@ export class BroadcastWebnat {
    * @param name 事件名称
    * @param listener 要移除的回调函数（必须与注册时的函数引用完全相同）
    */
-  off = (name: string, listener: (param: Param) => void) => {
+  off = (name: string, listener: (param: Param | undefined) => void) => {
     const listeners = this.listeners.get(name);
     if (listeners) {
       const filteredListeners = listeners.filter(item => item !== listener);
@@ -87,13 +87,13 @@ export class BroadcastWebnat {
    *   for await (const param of broadcastWebnat.listen("event")) { ... }
    *
    * @param name 事件名称
-   * @returns AsyncIterable<Param> 可异步遍历的事件参数序列
+   * @returns AsyncIterable<Param | undefined> 可异步遍历的事件参数序列
    */
-  async *listen(name: string): AsyncIterable<Param> {
-    const queue: Param[] = [];
+  async *listen(name: string): AsyncIterable<Param | undefined> {
+    const queue: (Param | undefined)[] = [];
     let wake: (() => void) | null = null;
 
-    const listener = (param: Param) => {
+    const listener = (param: Param | undefined) => {
       queue.push(param);
       if (wake) {
         const fn = wake;
@@ -138,7 +138,7 @@ export class BroadcastWebnat {
    * @param name 事件名称
    * @param param 事件参数
    */
-  broadcast = (name: string, param: Param): void => {
+  broadcast = (name: string, param: Param | undefined): void => {
     const message = Message.broadcast(this.id, name, param);
     this.sendMessage(message);
   };
@@ -157,7 +157,7 @@ export class BroadcastWebnat {
       return;
     }
     const name = message.broadcast.name;
-    const param = message.broadcast.param ?? null;
+    const param = message.broadcast.param;
     if (!name || typeof name !== 'string') {
       throw new Error(`Invalid broadcast name: expected string, got ${typeof name}`);
     }

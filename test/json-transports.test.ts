@@ -36,7 +36,7 @@ describe('JSON contracts across Web transports', () => {
     const restore = installBrowserGlobals();
     try {
       const {sent} = jsonBridge(); const impl = new WebnatImpl(); const before = sent.length;
-      for (const value of [NaN, Infinity, new Date(), new Map(), new Set(), [undefined], {x: undefined}, 10n]) {
+      for (const value of [NaN, Infinity, new Date(), new Map(), new Set(), 10n]) {
         assert.throws(() => impl.raw(value as never), serializationError);
         assert.throws(() => impl.broadcast('e', value as never), serializationError);
         await assert.rejects(impl.method({method: 'm', param: value as never}, {timeout: 100}), serializationError);
@@ -57,9 +57,9 @@ describe('JSON contracts across Web transports', () => {
       assert.equal(last instanceof Message, false);
       assert.deepEqual(last.raw, {param: payload});
       assert.deepEqual(Object.keys(last).sort(), ['from', 'magic', 'raw', 'to']);
-      impl.raw(null); assert.deepEqual((values[values.length - 1] as Record<string, unknown>).raw, {});
+      impl.raw(null); assert.deepEqual((values[values.length - 1] as Record<string, unknown>).raw, {param: null});
       const before = values.length;
-      for (const value of [NaN, new Date(), new Map(), {x: undefined}, 10n]) {
+      for (const value of [NaN, new Date(), new Map(), {x: new Date()}, 10n]) {
         await assert.rejects(impl.method({method: 'm', param: value as never}, {timeout: 100}), serializationError);
       }
       assert.equal(values.length, before);
@@ -70,16 +70,16 @@ describe('JSON contracts across Web transports', () => {
   it('rejects non-JSON incoming objects before any business callback or relay', () => {
     const restore = installBrowserGlobals();
     try {
-      const {sent} = jsonBridge(); const impl = new WebnatImpl(); const values: Param[] = [];
+      const {sent} = jsonBridge(); const impl = new WebnatImpl(); const values: (Param | undefined)[] = [];
       impl.onRaw(value => values.push(value));
-      for (const value of [new Map(), new Date(), NaN, [undefined]]) {
+      for (const value of [new Map(), new Date(), NaN]) {
         impl.receive({magic: Message.MAGIC, from: Message.NATIVE_UUID, to: impl.id, raw: {param: value}});
         internals(impl).onEvent({data: {magic: Message.MAGIC, from: 'frame', to: Message.NATIVE_UUID, raw: {param: value}}, source: window});
       }
       assert.deepEqual(values, []); assert.equal(sent.length, 1);
       impl.receive({magic: Message.MAGIC, from: Message.NATIVE_UUID, to: impl.id, raw: {}});
       impl.receive({magic: Message.MAGIC, from: Message.NATIVE_UUID, to: impl.id, raw: {param: null}});
-      assert.deepEqual(values, [null, null]);
+      assert.deepEqual(values, [undefined, null]);
       window.dispatchEvent(new Event('pagehide'));
     } finally { restore(); }
   });
@@ -98,7 +98,7 @@ describe('JSON contracts across Web transports', () => {
         impl.receive(new Message(Message.NATIVE_UUID, impl.id, undefined, undefined, undefined, undefined, new Invoke('void-id', 'void')));
         impl.receive(new Message(Message.NATIVE_UUID, impl.id, undefined, undefined, undefined, undefined, new Invoke('bad-id', 'bad')));
         await flush();
-        assert.equal(sent.find(m => m.reply?.id === 'void-id')?.reply?.result, null);
+        assert.equal(sent.find(m => m.reply?.id === 'void-id')?.reply?.result, undefined);
         const error = sent.find(m => m.reply?.id === 'bad-id')?.reply?.error as {code: number};
         assert.equal(error.code, WebnatErrorCode.SERIALIZATION_FAILED);
         window.dispatchEvent(new Event('pagehide'));
@@ -109,7 +109,7 @@ describe('JSON contracts across Web transports', () => {
   it('keeps explicit null reply errors successful and forwards native JSON notifications', async () => {
     const restore = installBrowserGlobals();
     try {
-      const {sent} = jsonBridge(); const impl = new WebnatImpl(); const notes: Param[] = [];
+      const {sent} = jsonBridge(); const impl = new WebnatImpl(); const notes: (Param | undefined)[] = [];
       const promise = impl.method({method: 'm'}, {onNotification: value => notes.push(value), timeout: 100});
       const id = sent[sent.length - 1]!.invoke!.id;
       const payload = {null: null, list: [1, null, 3]};
@@ -135,11 +135,11 @@ describe('JSON contracts across Web transports', () => {
       }) as Window['postMessage'];
       internals(child).sendMessage(Message.open(child.id, {isMainframe: false})); await flush();
       const before = posted.length;
-      for (const value of [10n, NaN, new Map(), new Date(), {x: undefined}]) {
+      for (const value of [10n, NaN, new Map(), new Date(), {x: new Date()}]) {
         await assert.rejects(child.method({method: 'm', param: value as never}, {timeout: 100}), serializationError);
       }
       assert.equal(posted.length, before, 'invalid data never reaches the parent');
-      const notes: Param[] = [];
+      const notes: (Param | undefined)[] = [];
       const payload = {null: null, list: [1, null, 3]};
       const promise = child.method({method: 'm', param: payload}, {timeout: 100, onNotification: value => notes.push(value)});
       await flush(); const invoke = sent[sent.length - 1]!.invoke!;

@@ -15,7 +15,7 @@ import { Message, Param } from './message';
 
 export class RawWebnat {
   /** 原始消息接收回调函数列表 */
-  private listeners: ((param: Param) => void)[] = [];
+  private listeners: ((param: Param | undefined) => void)[] = [];
 
   /**
    * 构造函数
@@ -39,7 +39,7 @@ export class RawWebnat {
    * @param listener 消息接收回调函数
    * 注意：同一个回调函数重复注册只会生效一次
    */
-  on = (listener: (param: Param) => void) => {
+  on = (listener: (param: Param | undefined) => void) => {
     // 如果已存在，先移除再添加（防止重复注册）
     const index = this.listeners.indexOf(listener);
     if (index !== -1) {
@@ -53,7 +53,7 @@ export class RawWebnat {
    *
    * @param listener 要移除的回调函数（必须与注册时的函数引用完全相同）
    */
-  off = (listener: (param: Param) => void) => {
+  off = (listener: (param: Param | undefined) => void) => {
     this.listeners = this.listeners.filter(item => item !== listener);
   };
 
@@ -62,7 +62,7 @@ export class RawWebnat {
    *
    * @param param 消息体，可以是任意可序列化的数据（Param 类型）
    */
-  raw = (param: Param): void => {
+  raw = (param: Param | undefined): void => {
     const message = Message.raw(this.id, param);
     this.sendMessage(message);
   };
@@ -80,7 +80,7 @@ export class RawWebnat {
     if (!message.raw) {
       return;
     }
-    const param = message.raw.param ?? null;
+    const param = message.raw.param;
     // 创建快照，避免回调函数中修改列表导致的问题
     const snapshot = this.listeners.slice();
     snapshot.forEach(listener => {

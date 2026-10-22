@@ -71,7 +71,7 @@ describe('Param', () => {
 describe('Open', () => {
   it('should create open message without param', () => {
     const open = new Open();
-    assert.strictEqual(open.param, null);
+    assert.strictEqual(open.param, undefined);
   });
 
   it('should create open message with param', () => {
@@ -84,7 +84,7 @@ describe('Open', () => {
 describe('Close', () => {
   it('should create close message without param', () => {
     const close = new Close();
-    assert.strictEqual(close.param, null);
+    assert.strictEqual(close.param, undefined);
   });
 
   it('should create close message with param', () => {
@@ -97,7 +97,7 @@ describe('Close', () => {
 describe('Raw', () => {
   it('should create raw message without param', () => {
     const raw = new Raw();
-    assert.strictEqual(raw.param, null);
+    assert.strictEqual(raw.param, undefined);
   });
 
   it('should create raw message with string param', () => {
@@ -117,7 +117,7 @@ describe('Broadcast', () => {
   it('should create broadcast message with name only', () => {
     const broadcast = new Broadcast('eventName');
     assert.strictEqual(broadcast.name, 'eventName');
-    assert.strictEqual(broadcast.param, null);
+    assert.strictEqual(broadcast.param, undefined);
   });
 
   it('should create broadcast message with name and param', () => {
@@ -136,7 +136,7 @@ describe('Invoke', () => {
     const invoke = new Invoke(id, method);
     assert.strictEqual(invoke.id, id);
     assert.strictEqual(invoke.method, method);
-    assert.strictEqual(invoke.param, null);
+    assert.strictEqual(invoke.param, undefined);
   });
 
   it('should create invoke message with param', () => {
@@ -157,7 +157,7 @@ describe('Reply', () => {
     const reply = new Reply(id, result);
     assert.strictEqual(reply.id, id);
     assert.deepStrictEqual(reply.result, result);
-    assert.strictEqual(reply.error, null);
+    assert.strictEqual(reply.error, undefined);
   });
 
   it('should create reply message with error', () => {
@@ -165,7 +165,7 @@ describe('Reply', () => {
     const error = { code: -1, message: 'Error occurred' };
     const reply = new Reply(id, undefined, error);
     assert.strictEqual(reply.id, id);
-    assert.strictEqual(reply.result, null);
+    assert.strictEqual(reply.result, undefined);
     assert.deepStrictEqual(reply.error, error);
   });
 
@@ -185,7 +185,7 @@ describe('Notify', () => {
     const id = 'notify-id-123';
     const notify = new Notify(id);
     assert.strictEqual(notify.id, id);
-    assert.strictEqual(notify.param, null);
+    assert.strictEqual(notify.param, undefined);
   });
 
   it('should create notify message with id and param', () => {
@@ -300,7 +300,7 @@ describe('Message', () => {
       assert.strictEqual(message.from, validUUID);
       assert.strictEqual(message.to, nativeUUID);
       assert.notStrictEqual(message.open, undefined);
-      assert.strictEqual(message.open?.param, null);
+      assert.strictEqual(message.open?.param, undefined);
     });
 
     it('should create close message', () => {
@@ -308,7 +308,7 @@ describe('Message', () => {
       assert.strictEqual(message.from, validUUID);
       assert.strictEqual(message.to, nativeUUID);
       assert.notStrictEqual(message.close, undefined);
-      assert.strictEqual(message.close?.param, null);
+      assert.strictEqual(message.close?.param, undefined);
       assert.strictEqual(message.open, undefined);
     });
 
@@ -344,7 +344,7 @@ describe('Message', () => {
       assert.strictEqual(message.from, validUUID);
       assert.strictEqual(message.to, nativeUUID);
       assert.notStrictEqual(message.raw, undefined);
-      assert.strictEqual(message.raw?.param, null);
+      assert.strictEqual(message.raw?.param, undefined);
     });
 
     it('should create broadcast message', () => {
@@ -365,7 +365,7 @@ describe('Message', () => {
       assert.strictEqual(message.to, nativeUUID);
       assert.notStrictEqual(message.broadcast, undefined);
       assert.strictEqual(message.broadcast?.name, name);
-      assert.strictEqual(message.broadcast?.param, null);
+      assert.strictEqual(message.broadcast?.param, undefined);
     });
 
     it('should create invoke message', () => {
@@ -390,7 +390,7 @@ describe('Message', () => {
       assert.notStrictEqual(message.invoke, undefined);
       assert.strictEqual(message.invoke?.id, id);
       assert.strictEqual(message.invoke?.method, method);
-      assert.strictEqual(message.invoke?.param, null);
+      assert.strictEqual(message.invoke?.param, undefined);
     });
 
     it('should create reply message with result', () => {
@@ -402,7 +402,7 @@ describe('Message', () => {
       assert.notStrictEqual(message.reply, undefined);
       assert.strictEqual(message.reply?.id, id);
       assert.deepStrictEqual(message.reply?.result, result);
-      assert.strictEqual(message.reply?.error, null);
+      assert.strictEqual(message.reply?.error, undefined);
     });
 
     it('should create reply message with error', () => {
@@ -413,7 +413,7 @@ describe('Message', () => {
       assert.strictEqual(message.to, nativeUUID);
       assert.notStrictEqual(message.reply, undefined);
       assert.strictEqual(message.reply?.id, id);
-      assert.strictEqual(message.reply?.result, null);
+      assert.strictEqual(message.reply?.result, undefined);
       assert.deepStrictEqual(message.reply?.error, error);
     });
 
@@ -435,7 +435,7 @@ describe('Message', () => {
       assert.strictEqual(message.to, nativeUUID);
       assert.notStrictEqual(message.notify, undefined);
       assert.strictEqual(message.notify?.id, id);
-      assert.strictEqual(message.notify?.param, null);
+      assert.strictEqual(message.notify?.param, undefined);
     });
 
     it('should create abort message', () => {
@@ -511,7 +511,7 @@ describe('Message', () => {
       assert.notStrictEqual(parsed.reply, undefined);
       assert.strictEqual(parsed.reply?.id, original.reply?.id);
       assert.deepStrictEqual(parsed.reply?.result, original.reply?.result);
-      assert.strictEqual(parsed.reply?.error, null);
+      assert.strictEqual(parsed.reply?.error, undefined);
     });
 
     it('should serialize and deserialize reply message with error', () => {
@@ -522,7 +522,7 @@ describe('Message', () => {
       assert.strictEqual(parsed.to, original.to);
       assert.notStrictEqual(parsed.reply, undefined);
       assert.strictEqual(parsed.reply?.id, original.reply?.id);
-      assert.strictEqual(parsed.reply?.result, null);
+      assert.strictEqual(parsed.reply?.result, undefined);
       assert.deepStrictEqual(parsed.reply?.error, original.reply?.error);
     });
 
@@ -665,7 +665,7 @@ describe('Message', () => {
     it('should handle empty string broadcast name', () => {
       const broadcast = new Broadcast('');
       assert.strictEqual(broadcast.name, '');
-      assert.strictEqual(broadcast.param, null);
+      assert.strictEqual(broadcast.param, undefined);
     });
 
     it('should handle empty string invoke id and method', () => {
@@ -677,14 +677,14 @@ describe('Message', () => {
     it('should handle empty string reply id', () => {
       const reply = new Reply('');
       assert.strictEqual(reply.id, '');
-      assert.strictEqual(reply.result, null);
-      assert.strictEqual(reply.error, null);
+      assert.strictEqual(reply.result, undefined);
+      assert.strictEqual(reply.error, undefined);
     });
 
     it('should handle empty string notify id', () => {
       const notify = new Notify('');
       assert.strictEqual(notify.id, '');
-      assert.strictEqual(notify.param, null);
+      assert.strictEqual(notify.param, undefined);
     });
 
     it('should handle empty string abort id', () => {
@@ -703,16 +703,16 @@ describe('Message', () => {
     it('should create reply with neither result nor error', () => {
       const reply = new Reply('id-123');
       assert.strictEqual(reply.id, 'id-123');
-      assert.strictEqual(reply.result, null);
-      assert.strictEqual(reply.error, null);
+      assert.strictEqual(reply.result, undefined);
+      assert.strictEqual(reply.error, undefined);
     });
 
     it('should create reply message via factory with neither result nor error', () => {
       const message = Message.reply(validUUID, 'id-123');
       assert.notStrictEqual(message.reply, undefined);
       assert.strictEqual(message.reply?.id, 'id-123');
-      assert.strictEqual(message.reply?.result, null);
-      assert.strictEqual(message.reply?.error, null);
+      assert.strictEqual(message.reply?.result, undefined);
+      assert.strictEqual(message.reply?.error, undefined);
     });
 
     it('should serialize reply with neither result nor error', () => {
@@ -721,8 +721,8 @@ describe('Message', () => {
       const parsed = JSON.parse(json) as Message;
       assert.notStrictEqual(parsed.reply, undefined);
       assert.strictEqual(parsed.reply?.id, 'id-123');
-      assert.strictEqual(parsed.reply?.result, null);
-      assert.strictEqual(parsed.reply?.error, null);
+      assert.strictEqual(parsed.reply?.result, undefined);
+      assert.strictEqual(parsed.reply?.error, undefined);
     });
   });
 });

@@ -42,9 +42,9 @@ export class MethodWebnat {
   private listeners: Map<
     string,
     (
-      param: Param,
+      param: Param | undefined,
       signal: AbortSignal,
-      notify: (param: Param) => void
+      notify: (param: Param | undefined) => void
     ) => Promise<Param | void>
   > = new Map();
 
@@ -56,7 +56,7 @@ export class MethodWebnat {
    *
    * 用于在方法调用过程中发送通知
    */
-  private onNotifications: Map<string, (param: Param) => void> = new Map();
+  private onNotifications: Map<string, (param: Param | undefined) => void> = new Map();
 
   /**
    * 调用完成回调函数映射表
@@ -68,7 +68,7 @@ export class MethodWebnat {
    */
   private onCompletes: Map<
     string,
-    (result: Param, error: WebnatError | null) => void
+    (result: Param | undefined, error: WebnatError | null) => void
   > = new Map();
 
   /**
@@ -110,9 +110,9 @@ export class MethodWebnat {
   on(
     method: string,
     listener: (
-      param: Param,
+      param: Param | undefined,
       signal: AbortSignal,
-      notify: (param: Param) => void
+      notify: (param: Param | undefined) => void
     ) => Promise<Param | void>
   ) {
     this.listeners.set(method, listener);
@@ -127,9 +127,9 @@ export class MethodWebnat {
   off(
     method: string,
     listener: (
-      param: Param,
+      param: Param | undefined,
       signal: AbortSignal,
-      notify: (param: Param) => void
+      notify: (param: Param | undefined) => void
     ) => Promise<Param | void>
   ) {
     if (listener === this.listeners.get(method)) {
@@ -149,7 +149,7 @@ export class MethodWebnat {
    * @param options.timeout 超时时间（毫秒），超时后自动取消并抛出 'Operation Timeout' 错误
    * @param options.onNotification 收到通知消息时的回调函数
    * @param options.signal 可选，AbortSignal，用于主动取消操作；若传入时已是 aborted 状态，调用会立即拒绝（cancelled）
-   * @returns Promise<Param>，resolve 时返回结果，reject 时返回错误
+   * @returns Promise<Param | undefined>，resolve 时返回结果，reject 时返回错误
    */
   async method(
     func: {
@@ -158,10 +158,10 @@ export class MethodWebnat {
     },
     options?: {
       timeout?: number;
-      onNotification?: (param: Param) => void;
+      onNotification?: (param: Param | undefined) => void;
       signal?: AbortSignal;
     }
-  ): Promise<Param> {
+  ): Promise<Param | undefined> {
     // 已 aborted 的 signal 上不会再触发 'abort' 事件，注册监听器会“漏接”取消。
     // 在最早期就立即拒绝，符合 fetch / 标准 API 的语义。
     if (options?.signal?.aborted) {
@@ -231,7 +231,7 @@ export class MethodWebnat {
       this.sendMessage(invokeMessage);
       // 等待方法执行结果
       return await new Promise((resolve, reject) => {
-        this.onCompletes.set(id, (result: Param, error: WebnatError | null) => {
+        this.onCompletes.set(id, (result: Param | undefined, error: WebnatError | null) => {
           if (error) {
             reject(error);
           } else {
@@ -267,7 +267,7 @@ export class MethodWebnat {
       const { id, result, error } = message.reply;
       const onComplete = this.onCompletes.get(id);
       if (onComplete) {
-        onComplete(result ?? null, WebnatError.from(error));
+        onComplete(result, WebnatError.from(error));
       }
       return;
     }
@@ -283,7 +283,7 @@ export class MethodWebnat {
       const { id, param } = message.notify;
       const onNotification = this.onNotifications.get(id);
       if (onNotification) {
-        onNotification(param ?? null);
+        onNotification(param);
       }
       return;
     }
@@ -306,7 +306,7 @@ export class MethodWebnat {
         abortController.abort();
       });
       // 通知函数
-      const notify = (param: Param) => {
+      const notify = (param: Param | undefined) => {
         if (isCompleted.value) {
           return;
         }
@@ -324,14 +324,14 @@ export class MethodWebnat {
 
         // 执行方法处理函数
         const result = await listener(
-          param ?? null,
+          param,
           abortController.signal,
           notify
         );
 
         // 如果未完成
         if (!isCompleted.value) {
-          const replyMessage = Message.reply(this.id, id, toJsonValue(result === undefined ? null : result), undefined);
+          const replyMessage = Message.reply(this.id, id, toJsonValue(result), undefined);
           this.sendMessage(replyMessage);
         }
       } catch (error) {

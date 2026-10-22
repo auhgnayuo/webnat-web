@@ -76,7 +76,7 @@ export class WebnatImpl implements Webnat {
    * @param listener 消息接收回调函数
    * 注意：同一个回调函数重复注册只会生效一次
    */
-  onRaw(listener: (param: Param) => void): void {
+  onRaw(listener: (param: Param | undefined) => void): void {
     return this.rawWebnat.on(listener);
   }
 
@@ -85,7 +85,7 @@ export class WebnatImpl implements Webnat {
    *
    * @param listener 要移除的回调函数（必须与注册时的函数引用完全相同）
    */
-  offRaw(listener: (param: Param) => void): void {
+  offRaw(listener: (param: Param | undefined) => void): void {
     return this.rawWebnat.off(listener);
   }
 
@@ -95,7 +95,7 @@ export class WebnatImpl implements Webnat {
    * @param param 消息体，可以是任意可序列化的数据（Param 类型）
    * @param options 选项
    */
-  raw(param: Param): void {
+  raw(param: Param | undefined): void {
     this.rawWebnat.raw(param);
   }
 
@@ -110,7 +110,7 @@ export class WebnatImpl implements Webnat {
    * @param listener 事件回调函数
    * 注意：同一个事件可注册多个监听器
    */
-  onBroadcast(name: string, listener: (param: Param) => void): void {
+  onBroadcast(name: string, listener: (param: Param | undefined) => void): void {
     return this.broadcastWebnat.on(name, listener);
   }
 
@@ -122,7 +122,7 @@ export class WebnatImpl implements Webnat {
    * @param name 事件名称
    * @param listener 要移除的回调函数（必须与注册时的函数引用完全相同）
    */
-  offBroadcast(name: string, listener: (param: Param) => void): void {
+  offBroadcast(name: string, listener: (param: Param | undefined) => void): void {
     return this.broadcastWebnat.off(name, listener);
   }
 
@@ -133,9 +133,9 @@ export class WebnatImpl implements Webnat {
    *   for await (const param of webnat.listenBroadcast("event")) { ... }
    *
    * @param name 事件名称
-   * @returns AsyncIterable<Param> 可异步遍历的事件参数序列
+   * @returns AsyncIterable<Param | undefined> 可异步遍历的事件参数序列
    */
-  listenBroadcast(name: string): AsyncIterable<Param> {
+  listenBroadcast(name: string): AsyncIterable<Param | undefined> {
     return this.broadcastWebnat.listen(name);
   }
 
@@ -147,7 +147,7 @@ export class WebnatImpl implements Webnat {
    * @param name 事件名称
    * @param param 事件参数
    */
-  broadcast(name: string, param: Param): void {
+  broadcast(name: string, param: Param | undefined): void {
     this.broadcastWebnat.broadcast(name, param);
   }
 
@@ -168,9 +168,9 @@ export class WebnatImpl implements Webnat {
   onMethod(
     method: string,
     listener: (
-      param: Param,
+      param: Param | undefined,
       signal: AbortSignal,
-      notify: (param: Param) => void
+      notify: (param: Param | undefined) => void
     ) => Promise<Param | void>
   ) {
     return this.methodWebnat.on(method, listener);
@@ -185,9 +185,9 @@ export class WebnatImpl implements Webnat {
   offMethod(
     method: string,
     listener: (
-      param: Param,
+      param: Param | undefined,
       signal: AbortSignal,
-      notify: (param: Param) => void
+      notify: (param: Param | undefined) => void
     ) => Promise<Param | void>
   ) {
     return this.methodWebnat.off(method, listener);
@@ -212,10 +212,10 @@ export class WebnatImpl implements Webnat {
     },
     options?: {
       timeout?: number;
-      onNotification?: (param: Param) => void;
+      onNotification?: (param: Param | undefined) => void;
       signal?: AbortSignal;
     }
-  ): Promise<Param> {
+  ): Promise<Param | undefined> {
     return this.methodWebnat.method(func, options);
   }
 
