@@ -32,7 +32,7 @@ Or add to your `package.json`:
 ```json
 {
   "dependencies": {
-    "webnat": "2.0.1"
+    "webnat": "2.1.0"
   }
 }
 ```
@@ -47,9 +47,9 @@ Webnat requires a Native-side implementation:
 | Android (Kotlin) | [webnat-android](https://github.com/auhgnayuo/webnat-android) |
 | HarmonyOS (ArkTS) | [webnat-ohos](https://github.com/auhgnayuo/webnat-ohos) |
 
-## 2.0.1 Data Contract and Migration
+## 2.0.1 Data Contract and Migration (unchanged in 2.1.0)
 
-This 2.0.1 release distinguishes missing values from explicit JSON null. The previously published 2.0.0 contract v1 remains immutable.
+The 2.0.1 release (behavior unchanged in 2.1.0) distinguishes missing values from explicit JSON null. The previously published 2.0.0 contract v1 remains immutable.
 
 Business parameters, results, and notifications accept only null, strings, booleans, finite numbers,
 plain string-keyed records, and arrays, recursively. The public `Param` type supports readonly arrays and accepts undefined only inside containers. Top-level undefined omits the field; explicit null is preserved; nested object undefined keys are omitted and array undefined / holes become null.
@@ -142,4 +142,4 @@ See `contracts/README.md` for versioned golden fixtures and `contracts/CI.md` fo
 
 ## Release
 
-Manual release instructions and migration notes: `RELEASING.md`. Upgrade the Web SDK and native bridge together to 2.0.1.
+Manual release instructions and migration notes: `RELEASING.md`. Upgrade the Web SDK to 2.1.0 (Node >=16.14). Native bridge stays at 2.0.1 for this release; behavior is unchanged.

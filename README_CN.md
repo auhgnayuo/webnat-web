@@ -30,7 +30,7 @@ pnpm add webnat
 ```json
 {
   "dependencies": {
-    "webnat": "2.0.1"
+    "webnat": "2.1.0"
   }
 }
 ```
@@ -45,9 +45,9 @@ Webnat 需要配合 Native 端实现使用：
 | Android (Kotlin) | [webnat-android](https://github.com/auhgnayuo/webnat-android) |
 | HarmonyOS (ArkTS) | [webnat-ohos](https://github.com/auhgnayuo/webnat-ohos) |
 
-## 2.0.1 数据约定与迁移
+## 2.0.1 数据约定与迁移（2.1.0 未变）
 
-2.0.1 开始区分字段缺失与显式 JSON null。已发布的 2.0.0 合同 v1 保持不变。
+2.0.1（2.1.0 行为不变）开始区分字段缺失与显式 JSON null。已发布的 2.0.0 合同 v1 保持不变。
 
 业务参数、方法结果及通知只支持 JSON 兼容数据：`null`、`string`、`boolean`、有限 `number`、
 普通字符串键对象和数组，可递归嵌套。`Param` 支持只读数组，并允许对象属性 / 数组元素中的 `undefined`。
@@ -141,4 +141,4 @@ webnat.onMethod('getUserInfo', async (param, signal, notify) => {
 
 ## 发布
 
-本次统一为 2.0.1 / v2.0.1。请同步升级 Web SDK 与 Native 桥；手动发布命令与迁移说明见 `RELEASING.md`。
+本次统一为 2.0.1 / v2.0.1。Web SDK 升级至 2.1.0（Node >=16.14），Native 桥本次保持 2.0.1（行为不变）；手动发布命令与迁移说明见 `RELEASING.md`。

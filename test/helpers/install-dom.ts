@@ -2,6 +2,7 @@
  * 为 Node 测试环境安装浏览器全局变量（jsdom），便于测试依赖 `window` / `document` 的模块。
  * 与真实浏览器行为一致，仅用于单测；库本身仍面向浏览器运行。
  */
+import { deserialize, serialize } from 'node:v8';
 import { JSDOM } from 'jsdom';
 
 export function installBrowserGlobals(options?: { userAgent?: string }): () => void {
@@ -34,6 +35,13 @@ export function installBrowserGlobals(options?: { userAgent?: string }): () => v
   set('MessageEvent', w.MessageEvent);
   set('Event', w.Event);
   set('HTMLElement', w.HTMLElement);
+  // Node 16/18 缺少这些浏览器全局（DOMException 17+、structuredClone 17+、CustomEvent 19+），
+  // 与真实浏览器行为一致的补齐由 jsdom window 提供。
+  // 注意：jsdom window 不暴露 structuredClone（依赖 Node 自身实现）；Node 16 的 globalThis 也没有，
+  // 用 node:v8 的 serialize/deserialize 提供等价的结构化克隆。
+  set('DOMException', w.DOMException);
+  set('structuredClone', (w as any).structuredClone ?? (globalThis as any).structuredClone ?? ((value: unknown) => deserialize(serialize(value))));
+  set('CustomEvent', w.CustomEvent);
 
   const ua =
     options?.userAgent ??

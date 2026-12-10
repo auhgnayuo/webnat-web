@@ -1,6 +1,6 @@
 {
   "name": "webnat",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "description": "A lightweight WebView-Native bridge library supporting raw messages, broadcast, and RPC.",
   "author": "Auhgnayuo",
   "license": "MIT",
@@ -11,7 +11,7 @@
   "homepage": "https://github.com/auhgnayuo/webnat-web",
   "type": "module",
   "engines": {
-    "node": ">=18"
+    "node": ">=16.14"
   },
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -29,16 +29,16 @@
     "dev": "tsup --watch",
     "prepare": "tsup",
     "build": "tsup",
-    "test": "npm run contracts:check && npm run typecheck && node --import tsx --test ./test/*.test.ts",
+    "test": "npm run contracts:check && npm run typecheck && tsx --test ./test/*.test.ts",
     "typecheck": "tsc --noEmit",
     "contracts:check": "python3 contracts/verify.py"
   },
   "devDependencies": {
-    "@types/jsdom": "^21.1.7",
-    "@types/node": "^24.10.1",
-    "jsdom": "^24.1.3",
-    "tsup": "^8.5.1",
-    "tsx": "^4.19.2",
+    "@types/jsdom": "^21.1.1",
+    "@types/node": "^16.18.0",
+    "jsdom": "22.1.0",
+    "tsup": "7.2.0",
+    "tsx": "3.13.0",
     "typescript": "^5.9.3"
   }
 }

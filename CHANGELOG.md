@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-10
+
+- 最低支持 Node 降到 >=16.14：构建/测试工具链降级（tsup 8 → 7.2.0、tsx 4 → 3.14.0、@types/node 16、jsdom 22）；此前 engines 声明 `>=18`，但 Node 18 上 dist 加载会因模块级裸读 `navigator.userAgent` 抛 ReferenceError（Node 21 之前没有 `navigator` 全局），声明实际不成立。
+- 修复模块入口：`typeof navigator === 'undefined'` 时（非浏览器环境）直接返回 undefined，不再崩溃。
+- 协议契约（contracts v1 / v2）与产物行为均不变；原生 webnat（Electron / Darwin / Android / OHOS）保持 2.0.1，本次仅 Web SDK 发布（原生端无需重新构建）。
+
 ## [2.0.1] - 2026-10-22
 
 - Preserve JSON null distinctly from absence. Omit object properties whose value is undefined; normalize undefined / holes in arrays to null; omit top-level undefined fields while preserving explicit null. Resolve no-result RPC handlers to undefined. Introduce shared contract v2; leave released contract v1 unchanged.

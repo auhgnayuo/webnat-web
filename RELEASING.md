@@ -1,13 +1,14 @@
-# Web SDK 2.0.1 release
+# Web SDK 2.1.0 release
 
-- Package: `webnat@2.0.1` on npm. Git tag: **v2.0.1**.
-- Upgrade the Web SDK and native implementation together. Read the 2.0.1 section in CHANGELOG.md.
+- Npm package: `webnat@2.1.0`. Git tag: **v2.1.0**.
+- Web-only release: lowers minimum Node to **>=16.14** and fixes module entry (`navigator.userAgent` no longer read unguarded in non-browser environments; returns undefined instead of crashing).
+- Behavior and protocol contracts are unchanged; native webnat implementations (Electron / Darwin / Android / OHOS) remain at **2.0.1**. Read the 2.1.0 section of CHANGELOG.md.
 - Releases are manual; no workflow publishes npm packages.
 
 ## Before registry publication
 
 The release commit and annotated tag must already be on GitHub. Check that the commit is clean,
-version is 2.0.1, all CI jobs are green, and cross-repository contracts are identical.
+version is 2.1.0, all CI jobs are green, and cross-repository contracts are identical.
 
 ```bash
 npm ci
@@ -23,11 +24,18 @@ npm pack --dry-run
 npm login
 npm whoami
 npm publish --access public
-npm view webnat@2.0.1 version
+npm view webnat@2.1.0 version
 ```
 
 Use an npm account with publish access and the required 2FA/token configuration. Do not add automatic
 provenance flags to a local terminal publish unless your environment supports them. Package versions are
-immutable: never attempt to republish 2.0.1 after a successful publish.
+immutable: never attempt to republish 2.1.0 after a successful publish.
 
-Install: `npm install webnat@2.0.1`.
+Install: `npm install webnat@2.1.0`.
+
+---
+
+## Historical: Web SDK 2.0.1 release (2026-10-22)
+
+- Package: `webnat@2.0.1` on npm. Git tag: **v2.0.1**.
+- Read the 2.0.1 section in CHANGELOG.md. Contract v2 was introduced there and is carried unchanged into 2.1.0.

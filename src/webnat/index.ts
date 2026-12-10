@@ -18,7 +18,9 @@ import { Webnat } from './webnat';
  * - 在普通浏览器中：返回 undefined
  */
 export default (() => {
-  if (!/\bWebnat\//.test(navigator.userAgent)) {
+  // Node 21 之前的 Node 没有 `navigator` 全局（Node 16/18/20 直接访问会 ReferenceError）；
+  // 非浏览器环境一定不是 Webnat 容器，直接返回 undefined。
+  if (typeof navigator === 'undefined' || !/\bWebnat\//.test(navigator.userAgent)) {
     return undefined;
   }
   let v = getWindowAsAny().__web_webnat__;
