@@ -9,9 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [2.1.0] - 2026-12-10
 
-- 最低支持 Node 降到 >=16.14：构建/测试工具链降级（tsup 8 → 7.2.0、tsx 4 → 3.14.0、@types/node 16、jsdom 22）；此前 engines 声明 `>=18`，但 Node 18 上 dist 加载会因模块级裸读 `navigator.userAgent` 抛 ReferenceError（Node 21 之前没有 `navigator` 全局），声明实际不成立。
-- 修复模块入口：`typeof navigator === 'undefined'` 时（非浏览器环境）直接返回 undefined，不再崩溃。
-- 协议契约（contracts v1 / v2）与产物行为均不变；原生 webnat（Electron / Darwin / Android / OHOS）保持 2.0.1，本次仅 Web SDK 发布（原生端无需重新构建）。
+- Lower the minimum supported Node to >=16.14. The build and test toolchain is downgraded to match (tsup 8 → 7.2.0, tsx 4 → 3.13.0, @types/node 16, jsdom 22); `engines` previously declared `>=18`, but loading `dist` on Node 18 threw a ReferenceError because the module entry read `navigator.userAgent` unguarded (there is no global `navigator` before Node 21), so that declaration did not actually hold.
+- Fix the module entry: when `typeof navigator === 'undefined'` (non-browser environments) it now returns undefined instead of crashing.
+- Protocol contracts (v1 / v2) and the shipped behavior are unchanged. The native webnat implementations (Electron / Darwin / Android / OHOS) stay at 2.0.1 for this release, which publishes the Web SDK only (the native sides need no rebuild).
 
 ## [2.0.1] - 2026-10-22
 

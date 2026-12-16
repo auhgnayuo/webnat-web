@@ -142,4 +142,4 @@ See `contracts/README.md` for versioned golden fixtures and `contracts/CI.md` fo
 
 ## Release
 
-Manual release instructions and migration notes: `RELEASING.md`. Upgrade the Web SDK to 2.1.0 (Node >=16.14). Native bridge stays at 2.0.1 for this release; behavior is unchanged.
+Manual release instructions and migration notes: `RELEASING.md`. Upgrade the Web SDK to 2.1.0 (Node >=16.14). The native bridges (Darwin / Android / OHOS) stay at 2.0.1 for this release, and the Electron bridge is 2.1.0 (same Node floor, plus support for hosts with `contextIsolation: false`); the wire behavior is unchanged.

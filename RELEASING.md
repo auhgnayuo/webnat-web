@@ -2,7 +2,7 @@
 
 - Npm package: `webnat@2.1.0`. Git tag: **v2.1.0**.
 - Web-only release: lowers minimum Node to **>=16.14** and fixes module entry (`navigator.userAgent` no longer read unguarded in non-browser environments; returns undefined instead of crashing).
-- Behavior and protocol contracts are unchanged; native webnat implementations (Electron / Darwin / Android / OHOS) remain at **2.0.1**. Read the 2.1.0 section of CHANGELOG.md.
+- Behavior and protocol contracts are unchanged. The Darwin / Android / OHOS webnat implementations remain at **2.0.1**; the Electron implementation is released separately as **2.1.0** (same Node floor, see its own CHANGELOG). Read the 2.1.0 section of CHANGELOG.md.
 - Releases are manual; no workflow publishes npm packages.
 
 ## Before registry publication

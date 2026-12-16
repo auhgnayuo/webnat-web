@@ -3,11 +3,14 @@
 import argparse, json, pathlib, subprocess
 root=pathlib.Path(__file__).resolve().parent.parent.parent
 parser=argparse.ArgumentParser();parser.add_argument('--tagged',action='store_true');args=parser.parse_args()
-# 2.1.0 是 Web-only 发布：contract 版本仍为 2.0.1（contracts/v2 内容未变），
-# webnat-web npm 包版本为 2.1.0；原生四端保持 2.0.1。
-web_version='2.1.0';native_version='2.0.1';contract_release=native_version
+# Release lines (2026-12-15):
+#   webnat-web       2.1.0  Web SDK (npm package)
+#   webnat-electron  2.1.0  Electron bridge (Git tag): Node >=16.14 + contextIsolation:false preload; wire contracts unchanged
+#   Darwin / Android / OHOS stay at 2.0.1 (contracts/v2 content is unchanged, so the contract release stays 2.0.1).
+web_version='2.1.0';electron_version='2.1.0';native_version='2.0.1';contract_release=native_version
 repos=['webnat-web','webnat-electron','webnat-darwin','webnat-ohos','webnat-android']
-version={r:(web_version if r=='webnat-web' else native_version) for r in repos}
+version={'webnat-web':web_version,'webnat-electron':electron_version}
+version.update({r:native_version for r in repos if r not in version})
 for repo in repos:
  path=root/repo;docs=path/'library' if repo=='webnat-ohos' else path
  manifest=json.loads((path/'contracts/v2/manifest.json').read_text());assert manifest['release']==contract_release
@@ -24,9 +27,9 @@ for repo in repos:
  print(repo+': package '+version[repo]+' release metadata verified (contracts '+contract_release+')')
 for repo in ['webnat-web','webnat-electron']:
  assert json.loads((root/repo/'package.json').read_text())['version']==version[repo]
-lock=json.loads((root/'webnat-electron/package-lock.json').read_text());assert lock['version']==lock['packages']['']['version']==native_version
+lock=json.loads((root/'webnat-electron/package-lock.json').read_text());assert lock['version']==lock['packages']['']['version']==electron_version
 assert json.loads((root/'webnat-electron/package.json').read_text())['private'] is True
-assert "'2.0.1'" in (root/'webnat-electron/src/webnat/version.ts').read_text()
+assert "'%s'" % electron_version in (root/'webnat-electron/src/webnat/version.ts').read_text()
 assert "'2.0.1'" in (root/'webnat-ohos/library/src/main/ets/version.ets').read_text()
 assert json.loads((root/'webnat-ohos/library/oh-package.json5').read_text())['version']==native_version
 assert '"2.0.1"' in (root/'webnat-darwin/Sources/Webnat/Version.swift').read_text()

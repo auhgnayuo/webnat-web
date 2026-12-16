@@ -141,4 +141,4 @@ webnat.onMethod('getUserInfo', async (param, signal, notify) => {
 
 ## 发布
 
-本次统一为 2.0.1 / v2.0.1。Web SDK 升级至 2.1.0（Node >=16.14），Native 桥本次保持 2.0.1（行为不变）；手动发布命令与迁移说明见 `RELEASING.md`。
+本次统一为 2.0.1 / v2.0.1。Web SDK 升级至 2.1.0（Node >=16.14）；Darwin / Android / OHOS 原生桥本次保持 2.0.1，Electron 桥为 2.1.0（同样的 Node 下限，并支持 `contextIsolation: false` 的宿主），通信行为均不变；手动发布命令与迁移说明见 `RELEASING.md`。
